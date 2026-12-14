@@ -2,7 +2,6 @@
 
 import * as S from './storage.js';
 import * as M from './model.js';
-import * as A from './actions.js';
 import { makeRoom, toast, closeAllSheets, ICON } from './ui.js';
 import * as Sheets from './sheets.js';
 import * as Today from './screens/today.js';
@@ -135,7 +134,6 @@ function registerSW() {
 
 (async function boot() {
   await S.init();
-  A.migrateKinds();
   lastMonth = monthKey();
   render();
   registerSW();

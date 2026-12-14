@@ -151,10 +151,4 @@ export function closeMonth(userId, month, allocations) {
 
 // ---------- Profile ----------
 
-/** One-time migration: the old "set-aside" category was retired (Dec 2026); those envelopes become guilt-free. */
-export function migrateKinds() {
-  const old = S.where('envelopes', (e) => e.kind === 'setaside');
-  if (old.length) S.batch(() => old.forEach((e) => S.put('envelopes', e.id, { kind: 'guilt' })));
-}
-
 export function setProfile(fields) { S.put('meta', 'profile', fields); }

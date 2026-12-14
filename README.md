@@ -11,8 +11,7 @@ real invites come next — see [docs/ACCOUNTS.md](docs/ACCOUNTS.md).
 - **Monthly budget**: start from income *or* just set a monthly total, then divide it into envelopes.
 - **Envelope categories**: guilt-free (discretionary; counts toward the daily number and gold stars),
   bills & commitments (non-negotiables), and jars (each jar's monthly contribution envelope).
-  Joint shares and debt payoff sit under bills & commitments. (Set-aside was retired in v0.1.2;
-  old set-aside envelopes become guilt-free on launch.)
+  Joint shares and debt payoff sit under bills & commitments.
 - **Guilt-free today** = what's left in guilt-free envelopes ÷ days left in the month (today included).
   "Tomorrow" = left now ÷ remaining days after today.
 - **Adding or raising an envelope** past your total asks: raise the total, or pull from other
