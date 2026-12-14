@@ -88,7 +88,7 @@ export function envBar(env, st, { showKind = false, button = true } = {}) {
   const [bg, barC] = M.pal(env.color);
   const pct = st.funded > 0 ? Math.min(100, Math.round((st.spent / st.funded) * 100)) : (st.spent > 0 ? 100 : 0);
   const kindTag = env.special === 'share' ? 'Joint share'
-    : env.special === 'jar' ? 'Savings'
+    : env.special === 'jar' ? ''
     : env.special === 'debt' ? 'Debt payoff'
     : showKind && env.kind !== 'guilt' ? M.KINDS[env.kind]?.label : '';
   const right = env.special === 'share' ? `<span class="tag">to joint</span>`

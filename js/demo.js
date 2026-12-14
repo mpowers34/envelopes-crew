@@ -54,7 +54,7 @@ export function seedDemo() {
       Gas: env(me, 'Gas', 14000, 5, 'guilt'),
       Coffee: env(me, 'Coffee', 6000, 6, 'guilt'),
     };
-    const gifts = env(me, 'Gifts', 6000, 7, 'setaside');
+    const gifts = env(me, 'Gifts', 6000, 7, 'guilt');
     const bills = ['Electric', 'Gas', 'Internet', 'Phone'].map((name) => ({ id: uuid(), name }));
     const util = env(me, 'Utilities', 22000, 8, 'must', { special: 'utilities', bills });
 

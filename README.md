@@ -9,8 +9,10 @@ real invites come next — see [docs/ACCOUNTS.md](docs/ACCOUNTS.md).
 
 ## What it does
 - **Monthly budget**: start from income *or* just set a monthly total, then divide it into envelopes.
-- **Envelope types**: guilt-free (counts toward the daily number), set-aside (planned extras),
-  must-pay (bills). Joint shares, jar contributions and debt payoff are must-pay.
+- **Envelope categories**: guilt-free (discretionary; counts toward the daily number and gold stars),
+  bills & commitments (non-negotiables), and jars (each jar's monthly contribution envelope).
+  Joint shares and debt payoff sit under bills & commitments. (Set-aside was retired in v0.1.2;
+  old set-aside envelopes become guilt-free on launch.)
 - **Guilt-free today** = what's left in guilt-free envelopes ÷ days left in the month (today included).
   "Tomorrow" = left now ÷ remaining days after today.
 - **Adding or raising an envelope** past your total asks: raise the total, or pull from other
@@ -21,7 +23,7 @@ real invites come next — see [docs/ACCOUNTS.md](docs/ACCOUNTS.md).
 - **Month close-out**: leftovers can go to jars and/or next month's envelopes; the rest resets.
   Unspent jar contributions go into their jar automatically. Overspending never carries over.
 - **Joint envelopes** (shared expenses): contributions split between people; each share becomes a
-  must-pay envelope in that person's budget.
+  bills & commitments envelope in that person's budget.
 - **Jars** (savings goals): individual or joint, each contribution becomes an envelope.
 - **Debt payoff**: per-debt payoff dates and a debt-free date (daily-compounding cards, simple-interest
   loans, monthly-compounding mortgages), minimum-only comparison, "as planned / avalanche / snowball,"

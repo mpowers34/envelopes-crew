@@ -1,5 +1,5 @@
 // Setup — first run. Explore with sample data, or set up a budget in three short steps:
-// your name → income or a monthly total → envelopes (each marked guilt-free, set-aside or must-pay).
+// your name → income or a monthly total → envelopes (each marked guilt-free or bills & commitments).
 
 import * as S from '../storage.js';
 import * as M from '../model.js';
@@ -10,7 +10,7 @@ import { esc, money, parseMoney, uuid, monthKey } from '../util.js';
 const SUGGESTED = [
   ['Groceries', 50000, 'guilt', 0], ['Dining out', 25000, 'guilt', 1], ['Fun', 15000, 'guilt', 3],
   ['Shopping', 15000, 'guilt', 2], ['Coffee', 5000, 'guilt', 6], ['Gas', 12000, 'guilt', 5],
-  ['Gifts', 5000, 'setaside', 7], ['Utilities', 20000, 'must', 8], ['Phone', 0, 'must', 4],
+  ['Gifts', 5000, 'guilt', 7], ['Utilities', 20000, 'must', 8], ['Phone', 0, 'must', 4],
 ];
 
 const st = { step: 0, name: '', mode: 'income', amount: 0, envs: null, bills: ['Electric', 'Internet'] };
@@ -54,7 +54,7 @@ export function render() {
   const left = st.amount - total;
   return `<section class="screen no-nav">${steps}
     <div class="hero-title">Your envelopes</div>
-    <div class="small muted" style="margin-top:-8px;line-height:1.5">Pick the ones you want and set a monthly amount. Mark each as <b>guilt-free</b> (counts toward your daily number), <b>set-aside</b> (planned extras) or <b>must-pay</b> (bills). You can change all of this later.</div>
+    <div class="small muted" style="margin-top:-8px;line-height:1.5">Pick the ones you want and set a monthly amount. Mark each as <b>guilt-free</b> (discretionary spending; counts toward your daily number) or <b>bills &amp; commitments</b> (non-negotiables). Saving for something? Make a jar later; its monthly contribution gets its own envelope. You can change all of this later.</div>
     <div class="stack-sm">${st.envs.map((e, i) => `<div class="check-row" style="flex-wrap:wrap;${e.on ? `background:${M.pal(e.color)[0]}` : ''}">
         <input type="checkbox" data-act="toggle" data-i="${i}" ${e.on ? 'checked' : ''} aria-label="Use ${esc(e.name)}">
         <span class="grow" style="font-weight:500">${esc(e.name)}</span>

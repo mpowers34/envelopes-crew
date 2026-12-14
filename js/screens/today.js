@@ -47,8 +47,8 @@ function personBody(uid, g, mine) {
   const status = new Map(envs.map((e) => [e.id, M.envStatus(e)]));
   const groups = [
     ['Guilt-free', envs.filter((e) => !e.special && e.kind === 'guilt')],
-    ['Set-aside', envs.filter((e) => !e.special && e.kind === 'setaside')],
-    ['Bills & commitments', envs.filter((e) => e.special || e.kind === 'must')],
+    ['Bills & commitments', envs.filter((e) => e.special !== 'jar' && (e.special || e.kind === 'must'))],
+    ['Jars', envs.filter((e) => e.special === 'jar')],
   ].filter(([, list]) => list.length);
   const discretionary = envs.filter((e) => !e.special && e.kind !== 'must');
   const leftD = sum(discretionary, (e) => status.get(e.id).available);
@@ -79,7 +79,7 @@ function personBody(uid, g, mine) {
       ${mine && over ? `<div class="notice" style="margin-top:4px">${ICON.clip}<div class="text">${esc(over.name)} is ${dollars(-status.get(over.id).available)} over. Cover it from another envelope?</div><button class="btn-chip" data-act="cover" data-id="${over.id}">Cover</button></div>` : ''}
     </section>
     ${receipt}
-    ${M.envelopesOf(uid).some((e) => e.kind !== 'must' && !e.special) ? starsHtml(stars, mine) : ''}`;
+    ${M.envelopesOf(uid).some((e) => e.kind === 'guilt' && !e.special) ? starsHtml(stars, mine) : ''}`;
 }
 
 const STAR_ICON = {

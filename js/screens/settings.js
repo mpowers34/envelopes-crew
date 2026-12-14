@@ -45,7 +45,7 @@ export function render(ui) {
       <h2>Gold stars</h2>
       <div class="seg" role="radiogroup" aria-label="Star rule">${Object.entries(M.STAR_MODES).map(([k, m]) =>
         `<button role="radio" aria-checked="${ui.starMode === k}" data-act="star-mode" data-value="${k}">${m.label}</button>`).join('')}</div>
-      <div class="help">${M.STAR_MODES[ui.starMode].help} Only discretionary spending counts (guilt-free and set-aside envelopes), not must-pays, jar deposits or debt payments.</div>
+      <div class="help">${M.STAR_MODES[ui.starMode].help} Only discretionary spending counts: purchases from guilt-free envelopes. Bills, jar contributions and debt payments don't.</div>
       ${ui.starMode !== 'zero' ? `<label class="field"><span>Your bar for a low-spend day</span>${moneyInput('star-bar', ui.starBar)}
         <span class="help">${stars.barIsDefault ? 'Starts at your even daily share of guilt-free money. ' : ''}A day at or under this amount earns a gold star.</span></label>` : ''}
       <button class="btn small-btn" data-act="save-stars">Save star rule</button>

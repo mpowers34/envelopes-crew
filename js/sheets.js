@@ -50,7 +50,7 @@ export function envelopeDetail(envId, { onLog } = {}) {
           <span class="k">Monthly budget</span><span>${money(st.budget)}</span>
           ${st.moved ? `<span class="k">Moved ${st.moved > 0 ? 'in' : 'out'} this month</span><span>${money(st.moved, { sign: true })}</span>` : ''}
           <span class="k">${env.special === 'share' ? 'Sent to joint' : 'Spent'}</span><span>${money(st.spent, { cents: st.spent % 100 !== 0 })}</span>
-          <span class="k">Counts as</span><span>${env.special === 'jar' ? 'Savings' : M.KINDS[env.kind]?.label || ''}</span>
+          <span class="k">Counts as</span><span>${env.special === 'jar' ? 'Jar contribution' : M.KINDS[env.kind]?.label || ''}</span>
         </div>
         ${extra}
         ${editable && env.special !== 'share' ? `
@@ -149,7 +149,7 @@ export function envelopeEditor({ owner, envId = null, onDone } = {}) {
         <label class="field"><span>Name</span><input class="input" name="name" value="${esc(draft.name)}" placeholder="e.g. Groceries" ${isUtil ? '' : ''}></label>
         <label class="field"><span>Monthly budget${env?.special === 'debt' ? ' (set from your debt plan)' : ''}</span>${moneyInput('budget', draft.budget, { attrs: env?.special === 'debt' ? 'readonly' : '' })}
           <span class="help">${unassigned >= 0 ? `${money(unassigned)} of your monthly total isn't in an envelope yet.` : `You're already ${money(-unassigned)} over your monthly total.`}</span></label>
-        ${lockedKind ? '' : `<div class="field"><span>How should it count?</span>${seg('kind', Object.entries(M.KINDS).map(([k, v]) => [k, v.label]), draft.kind, { label: 'Envelope type' })}<span class="help" data-kind-help>${M.KINDS[draft.kind].help}</span></div>`}
+        ${lockedKind ? '' : `<div class="field"><span>How should it count?</span>${seg('kind', Object.entries(M.KINDS).map(([k, v]) => [k, v.label]), draft.kind, { label: 'Envelope type' })}<span class="help" data-kind-help>${M.KINDS[draft.kind].help}</span><span class="help">Saving toward a goal? Make a <a href="#jars">jar</a> instead.</span></div>`}
         ${isUtil ? `<div class="field"><span>Which utilities do you pay each month?</span>
           <div class="chips" data-bills>${[...new Set([...M.UTILITY_CHOICES, ...draft.bills.map((b) => b.name)])].map((n) =>
             `<button type="button" class="chip" role="checkbox" aria-checked="${draft.bills.some((b) => b.name === n)}" data-bill="${esc(n)}">${esc(n)}</button>`).join('')}</div>
@@ -223,7 +223,7 @@ export function jointEditor(jointId = null, { onDone } = {}) {
         <div class="field"><span>Monthly contribution</span>
           <div class="stack-sm">${people.map((u) => `<div class="check-row"><span class="dot" style="background:${u.color}"></span><span class="grow">${esc(u.name)}${u.is_demo ? ' <span class="tiny muted">(sample)</span>' : ''}</span>${moneyInput(`share-${u.id}`, draft.shares[u.id], { sm: true })}</div>`).join('')}</div>
           <span class="help" data-total>Total ${money(sum(Object.values(draft.shares)))} a month</span></div>
-        <div class="field"><span>How should it count?</span>${seg('kind', Object.entries(M.KINDS).map(([k, v]) => [k, v.label]), draft.kind)}<span class="help">Your share always counts as a must-pay in your own budget.</span></div>
+        <div class="field"><span>How should it count?</span>${seg('kind', Object.entries(M.KINDS).map(([k, v]) => [k, v.label]), draft.kind)}<span class="help">Your share always shows under bills &amp; commitments in your own budget.</span></div>
         <div class="field"><span>Color</span>${swatches(draft.color)}</div>
         ${people.length < 2 ? '<div class="help">Invite your partner in Settings to split this. For now it\'s just your share.</div>' : ''}
         <button class="btn" data-a="save">${env ? 'Save' : 'Create joint envelope'}</button>

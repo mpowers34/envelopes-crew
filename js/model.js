@@ -7,11 +7,11 @@ import { today, dayKey, monthKey, monthOfDay, daysInMonth, addMonths, sum, addDa
 
 export const JOINT = 'joint';
 
-/** How an envelope counts toward the daily guilt-free number. */
+/** Envelope categories you can pick. The third category, Jars, holds the monthly contribution
+ *  envelopes that jars (savings goals) create; those aren't picked here (special: 'jar'). */
 export const KINDS = {
-  guilt: { label: 'Guilt-free', help: 'Everyday spending. Counts toward your daily guilt-free number.' },
-  setaside: { label: 'Set-aside', help: 'Optional spending you plan ahead for (gifts, trips). Left out of the daily number.' },
-  must: { label: 'Must-pay', help: 'Bills and commitments. Not discretionary.' },
+  guilt: { label: 'Guilt-free', help: 'Discretionary spending. Counts toward your daily guilt-free number and your gold stars.' },
+  must: { label: 'Bills & commitments', help: 'Bills and other non-negotiables. Not counted as discretionary.' },
 };
 
 /** Envelope colors: [light fill, darker bar]. Lifted from the Stationery mock-ups. */
@@ -157,12 +157,12 @@ export const STAR_MODES = {
   hybrid: { label: 'Hybrid', help: 'A gold star for days at or under your bar, and a platinum star for days with no discretionary spending.' },
 };
 
-/** Discretionary spending: purchases this person made from guilt-free or set-aside envelopes
- *  (their own or joint). Must-pays, joint shares, debt payments and jar deposits don't count. */
+/** Discretionary spending: purchases this person made from guilt-free envelopes (their own or joint).
+ *  Bills & commitments, joint shares, debt payments and jar contributions don't count. */
 export function discretionarySpent(userId, dk) {
   return sum(S.where('txns', (t) => t.user_id === userId && t.date === dk && isSpending(t)), (t) => {
     const e = S.get('envelopes', t.envelope_id);
-    return e && e.kind !== 'must' && !e.special ? t.amount : 0;
+    return e && e.kind === 'guilt' && !e.special ? t.amount : 0;
   });
 }
 
