@@ -17,6 +17,9 @@ export function render(ui) {
   const p = M.profile();
   const demoPartner = S.where('users', (u) => u.is_demo)[0];
   const off = getDayOffset();
+  const stars = M.starSettings(meId);
+  ui.starMode ||= stars.mode;
+  ui.starBar ??= stars.bar;
 
   return `<section class="screen">
     <div class="top"><a class="icon-btn" href="#today" aria-label="Back">${ICON.back}</a><div class="center">Settings</div><div class="spacer44"></div></div>
@@ -36,6 +39,16 @@ export function render(ui) {
         <span class="help">${ui.budgetMode === 'income' ? 'Your envelopes divide up your income.' : 'Skip income — just set what you\'ll budget each month and divide it into envelopes.'}</span></label>
       <div class="kv"><span class="k">In envelopes</span><span>${money(assigned)}</span><span class="k">${b.total - assigned >= 0 ? 'Not in an envelope yet' : 'Over your total by'}</span><span class="${b.total - assigned >= 0 ? '' : 'red'}">${money(Math.abs(b.total - assigned))}</span></div>
       <button class="btn small-btn" data-act="save-budget">Save budget</button>
+    </section>
+
+    <section class="card stack" id="stars-settings">
+      <h2>Gold stars</h2>
+      <div class="seg" role="radiogroup" aria-label="Star rule">${Object.entries(M.STAR_MODES).map(([k, m]) =>
+        `<button role="radio" aria-checked="${ui.starMode === k}" data-act="star-mode" data-value="${k}">${m.label}</button>`).join('')}</div>
+      <div class="help">${M.STAR_MODES[ui.starMode].help} Only discretionary spending counts (guilt-free and set-aside envelopes), not must-pays, jar deposits or debt payments.</div>
+      ${ui.starMode !== 'zero' ? `<label class="field"><span>Your bar for a low-spend day</span>${moneyInput('star-bar', ui.starBar)}
+        <span class="help">${stars.barIsDefault ? 'Starts at your even daily share of guilt-free money. ' : ''}A day at or under this amount earns a gold star.</span></label>` : ''}
+      <button class="btn small-btn" data-act="save-stars">Save star rule</button>
     </section>
 
     <section class="card stack">
@@ -96,6 +109,22 @@ export function bind(root, { rerender, ui, go }) {
       const amt = parseMoney(root.querySelector('[name="budget-amt"]').value);
       A.setBudget(M.meId(), ui.budgetMode === 'income' ? { mode: 'income', income: amt } : { mode: 'total', total: amt, income: M.budgetOf(M.meId()).income });
       toast('Budget saved');
+    },
+    'star-mode': (b) => {
+      const bar = root.querySelector('[name="star-bar"]');
+      if (bar) ui.starBar = parseMoney(bar.value);
+      ui.starMode = b.dataset.value; rerender();
+    },
+    'save-stars': () => {
+      const bar = root.querySelector('[name="star-bar"]');
+      const fields = { star_mode: ui.starMode };
+      if (bar) {
+        const cents = parseMoney(bar.value);
+        if (!(cents > 0)) { toast('Set a bar above $0, or pick No-spend.'); return; }
+        fields.star_bar = cents; ui.starBar = cents;
+      }
+      S.put('users', M.meId(), fields);
+      toast('Star rule saved');
     },
     invite: () => inviteSheet(),
     export: () => {

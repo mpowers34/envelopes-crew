@@ -150,22 +150,56 @@ export function dailySpend(userId, n = 7) {
   return out;
 }
 
-/** Gold stars: each finished day this month where guilt-free spending stayed under the even daily share. */
+/** Star rules a person can pick in Settings. */
+export const STAR_MODES = {
+  zero: { label: 'No-spend', help: 'A gold star for each day with no discretionary spending.' },
+  low: { label: 'Low-spend', help: 'A gold star for each day your discretionary spending stays at or under your bar.' },
+  hybrid: { label: 'Hybrid', help: 'A gold star for days at or under your bar, and a platinum star for days with no discretionary spending.' },
+};
+
+/** Discretionary spending: purchases this person made from guilt-free or set-aside envelopes
+ *  (their own or joint). Must-pays, joint shares, debt payments and jar deposits don't count. */
+export function discretionarySpent(userId, dk) {
+  return sum(S.where('txns', (t) => t.user_id === userId && t.date === dk && isSpending(t)), (t) => {
+    const e = S.get('envelopes', t.envelope_id);
+    return e && e.kind !== 'must' && !e.special ? t.amount : 0;
+  });
+}
+
+/** This person's star settings. The bar defaults to the even daily share of guilt-free money, in whole dollars. */
+export function starSettings(userId) {
+  const u = user(userId) || {};
+  const g = guiltFree(userId);
+  const evenShare = Math.max(100, Math.floor(g.monthlyGuilt / g.dim / 100) * 100);
+  const mode = STAR_MODES[u.star_mode] ? u.star_mode : 'low';
+  return { mode, bar: u.star_bar ?? evenShare, barIsDefault: u.star_bar == null };
+}
+
+/** Stars for each day this month so far. Each day's star is 'platinum', 'gold', 'none', or null for today. */
 export function goldStars(userId) {
   const mk = monthKey();
   const g = guiltFree(userId);
-  const envs = envelopesOf(userId).filter((e) => e.kind === 'guilt');
-  const ids = new Set(envs.map((e) => e.id));
-  const par = Math.floor(g.monthlyGuilt / g.dim);
+  const { mode, bar } = starSettings(userId);
   const days = [];
   const started = profile().created_at ? dayKey(new Date(profile().created_at)) : '';
   for (let d = 1; d <= g.day; d++) {
     const dk = `${mk}-${String(d).padStart(2, '0')}`;
     if (dk < started && !profile().demo) continue; // no stars for days before you started
-    const spent = sum(S.where('txns', (t) => ids.has(t.envelope_id) && t.date === dk), (t) => t.amount);
-    days.push({ day: dk, spent, star: d < g.day ? spent <= par : null });
+    const spent = discretionarySpent(userId, dk);
+    let star = null;
+    if (d < g.day) {
+      if (mode === 'zero') star = spent === 0 ? 'gold' : 'none';
+      else if (mode === 'low') star = spent <= bar ? 'gold' : 'none';
+      else star = spent === 0 ? 'platinum' : spent <= bar ? 'gold' : 'none';
+    }
+    days.push({ day: dk, spent, star });
   }
-  return { par, days, earned: days.filter((x) => x.star).length, finished: days.length - 1 };
+  return {
+    mode, bar, days,
+    gold: days.filter((x) => x.star === 'gold').length,
+    platinum: days.filter((x) => x.star === 'platinum').length,
+    finished: days.length - 1,
+  };
 }
 
 // ---------- Utilities ----------

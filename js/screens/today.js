@@ -79,13 +79,30 @@ function personBody(uid, g, mine) {
       ${mine && over ? `<div class="notice" style="margin-top:4px">${ICON.clip}<div class="text">${esc(over.name)} is ${dollars(-status.get(over.id).available)} over. Cover it from another envelope?</div><button class="btn-chip" data-act="cover" data-id="${over.id}">Cover</button></div>` : ''}
     </section>
     ${receipt}
-    ${g.hasGuilt ? `<section aria-label="Gold stars" class="stack-sm" style="padding-top:6px">
-      <div class="section-h"><h2>Gold stars</h2><div class="tiny muted">Days under ${dollars(stars.par)} · ${stars.earned} of ${stars.finished}</div></div>
-      <div class="stars">${stars.days.map((d) => d.star === null
-        ? ICON.star('none', '#8F897F', '2 2', `${d.day} today`)
-        : d.star ? ICON.star('#DCC27A', '#C2A65C', 'none', `${d.day} under`) : ICON.star('none', '#D3CCC1', 'none', `${d.day} over`)).join('')}</div>
+    ${M.envelopesOf(uid).some((e) => e.kind !== 'must' && !e.special) ? starsHtml(stars, mine) : ''}`;
+}
+
+const STAR_ICON = {
+  platinum: (l) => ICON.star('#D6DDE4', '#8F9BA8', 'none', `${l} no spending, platinum star`),
+  gold: (l) => ICON.star('#DCC27A', '#C2A65C', 'none', `${l} gold star`),
+  none: (l) => ICON.star('none', '#D3CCC1', 'none', `${l} no star`),
+  today: (l) => ICON.star('none', '#8F897F', '2 2', `${l} today`),
+};
+
+function starsHtml(stars, mine) {
+  const bar = dollars(stars.bar);
+  const summary = stars.mode === 'zero' ? `No-spend days · ${stars.gold} of ${stars.finished}`
+    : stars.mode === 'low' ? `Days at or under ${bar} · ${stars.gold} of ${stars.finished}`
+    : `${stars.platinum} platinum · ${stars.gold} gold · ${stars.finished} days`;
+  const rule = stars.mode === 'zero' ? 'Gold star: no discretionary spending.'
+    : stars.mode === 'low' ? `Gold star: ${bar} or less of discretionary spending.`
+    : `Platinum: no discretionary spending. Gold: ${bar} or less.`;
+  return `<section aria-label="Gold stars" class="stack-sm" style="padding-top:6px">
+      <div class="section-h"><h2>Gold stars</h2><div class="tiny muted">${summary}</div></div>
+      <div class="stars">${stars.days.map((d) => STAR_ICON[d.star ?? 'today'](d.day)).join('')}</div>
+      <div class="tiny" style="color:#8F897F">${rule}${mine ? ' <a href="#settings">Change</a>' : ''}</div>
       <div class="tiny" style="color:#8F897F">Envelopes refill on ${monthName(addMonths(monthKey(), 1), { month: 'short' })} 1. Overspending never carries over.</div>
-    </section>` : ''}`;
+    </section>`;
 }
 
 function receiptHtml(uid) {

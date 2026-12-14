@@ -4,7 +4,7 @@
 // Releasing a change: bump VERSION (and APP_VERSION in js/version.js). On the next launch the app
 // notices the new worker, it installs, takes over, and app.js reloads once.
 
-const VERSION = 'envelopes-v0.1.0';
+const VERSION = 'envelopes-v0.1.1';
 const FILES = [
   './',
   'index.html',
